@@ -1,6 +1,7 @@
 package cz.utb.meteodenik.data
 
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.Souradnice
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -9,9 +10,9 @@ import kotlinx.coroutines.flow.update
 // Společný zdroj seznamu i detailu v paměti procesu; trvalé úložiště přijde později.
 object MestaZdroj {
     val ukazkovaMesta = listOf(
-        Mesto(1, "Zlín", 18.5),
-        Mesto(2, "Brno", 21.0),
-        Mesto(3, "Uherské Hradiště", null)
+        Mesto(1, "Zlín", souradnice = Souradnice(49.2265, 17.6683)),
+        Mesto(2, "Brno", souradnice = Souradnice(49.1951, 16.6068)),
+        Mesto(3, "Uherské Hradiště", souradnice = Souradnice(49.0698, 17.4597))
     )
     private val _mesta = MutableStateFlow(ukazkovaMesta)
     val mesta: StateFlow<List<Mesto>> = _mesta.asStateFlow()
