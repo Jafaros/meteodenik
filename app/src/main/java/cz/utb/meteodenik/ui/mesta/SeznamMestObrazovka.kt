@@ -58,6 +58,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MeteoZaznam
+import cz.utb.meteodenik.model.Souradnice
+import cz.utb.meteodenik.ui.textProUzivatele
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 
 internal val ukazkovaMesta = MestaZdroj.ukazkovaMesta
@@ -89,7 +92,8 @@ fun SeznamMestObrazovka(
             onMestoKliknuto(id)
         },
         modifier = modifier,
-        onZobrazitVizitku = { zobrazitVizitku = true }
+        onZobrazitVizitku = { zobrazitVizitku = true },
+        onObnovit = viewModel::obnovPocasi
     )
     if (zobrazitVizitku) {
         Dialog(
@@ -115,7 +119,8 @@ fun SeznamMestObsah(
     onSmazatMesto: (Int) -> Unit,
     modifier: Modifier = Modifier,
     onMestoKliknuto: (Int) -> Unit = {},
-    onZobrazitVizitku: () -> Unit = {}
+    onZobrazitVizitku: () -> Unit = {},
+    onObnovit: () -> Unit = {}
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -123,6 +128,9 @@ fun SeznamMestObsah(
             TopAppBar(
                 title = { Text(stringResource(R.string.mesta_titulek)) },
                 actions = {
+                    TextButton(onClick = onObnovit) {
+                        Text(stringResource(R.string.pocasi_obnovit))
+                    }
                     TextButton(onClick = onZobrazitVizitku) {
                         Text(stringResource(R.string.vizitka_otevrit))
                     }
@@ -147,7 +155,8 @@ fun SeznamMestObsah(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             MestaSeznam(stav.mesta, onSmazatMesto, modifier = Modifier.weight(1f),
-                vybraneMestoId = stav.vybraneMestoId, onMestoKliknuto = onMestoKliknuto)
+                vybraneMestoId = stav.vybraneMestoId, onMestoKliknuto = onMestoKliknuto,
+                pocasi = stav.pocasi)
         }
     }
 }
@@ -185,7 +194,8 @@ fun MestaSeznam(
     onSmazatMesto: (Int) -> Unit,
     modifier: Modifier = Modifier,
     vybraneMestoId: Int? = null,
-    onMestoKliknuto: (Int) -> Unit = {}
+    onMestoKliknuto: (Int) -> Unit = {},
+    pocasi: Map<Souradnice, MeteoZaznam> = emptyMap()
 ) {
     if (mesta.isEmpty()) {
         Text(
@@ -203,7 +213,8 @@ fun MestaSeznam(
             items(mesta, key = { it.id }) { mesto ->
                 MestoKarta(mesto, onSmazat = { onSmazatMesto(mesto.id) },
                     vybrane = mesto.id == vybraneMestoId,
-                    onKlik = { onMestoKliknuto(mesto.id) })
+                    onKlik = { onMestoKliknuto(mesto.id) },
+                    pocasi = pocasi[mesto.souradnice])
             }
         }
     }
@@ -215,7 +226,8 @@ fun MestoKarta(
     onSmazat: () -> Unit,
     modifier: Modifier = Modifier,
     vybrane: Boolean = false,
-    onKlik: () -> Unit = {}
+    onKlik: () -> Unit = {},
+    pocasi: MeteoZaznam? = null
 ) {
     val avatarPopis = stringResource(R.string.mesto_avatar_popis, mesto.nazev)
     val smazatPopis = stringResource(R.string.mesto_smazat_popis, mesto.nazev)
@@ -246,8 +258,15 @@ fun MestoKarta(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = mesto.teplotaC?.let { stringResource(R.string.mesto_teplota, it) }
-                        ?: stringResource(R.string.mesto_teplota_neznama),
+                    text = when {
+                        pocasi != null -> stringResource(
+                            R.string.mesto_pocasi,
+                            pocasi.teplotaC,
+                            stringResource(pocasi.stav.textProUzivatele())
+                        )
+                        mesto.teplotaC != null -> stringResource(R.string.mesto_teplota, mesto.teplotaC)
+                        else -> stringResource(R.string.mesto_teplota_neznama)
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

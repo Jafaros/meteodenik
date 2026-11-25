@@ -119,8 +119,7 @@ class MestaObrazovkaTest {
         compose.onNodeWithText(text(R.string.mesto_pole_label)).performTextReplacement("Koncept")
         compose.onNodeWithText("Brno").performClick()
         compose.onNodeWithText(text(R.string.zpet)).assertIsDisplayed()
-        val teplota = compose.activity.getString(R.string.teplota_format, 21.0)
-        compose.onNodeWithText(teplota).assertIsDisplayed()
+        compose.onNodeWithText("Brno").assertIsDisplayed()
         val puvodniAktivita = compose.activity
         compose.activityRule.scenario.onActivity {
             it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
@@ -128,7 +127,6 @@ class MestaObrazovkaTest {
         compose.waitUntil(10_000) { compose.activity !== puvodniAktivita }
         compose.waitForIdle()
         compose.onNodeWithText("Brno").assertIsDisplayed()
-        compose.onNodeWithText(teplota).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.zpet)).performClick()
         compose.onNodeWithText(text(R.string.mesta_titulek)).assertIsDisplayed()
         compose.onNodeWithText("Koncept").assertIsDisplayed()

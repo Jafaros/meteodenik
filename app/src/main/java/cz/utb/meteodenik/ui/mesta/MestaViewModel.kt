@@ -6,11 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.utb.meteodenik.data.MestaZdroj
 import cz.utb.meteodenik.data.Repozitare
-import cz.utb.meteodenik.model.Souradnice
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -18,7 +17,7 @@ import kotlinx.coroutines.launch
 private const val KLIC_VYBRANE_MESTO = "vybraneMestoId"
 
 class MestaViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel() {
-    private val teploty = MutableStateFlow<Map<Souradnice, Double>>(emptyMap())
+    private var nacitani: Job? = null
     private val _uiState = MutableStateFlow(
         MestaUiState(MestaZdroj.mesta.value, savedStateHandle[KLIC_VYBRANE_MESTO])
     )
@@ -28,18 +27,22 @@ class MestaViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel
         viewModelScope.launch {
             combine(
                 MestaZdroj.mesta,
-                savedStateHandle.getStateFlow<Int?>(KLIC_VYBRANE_MESTO, null),
-                teploty
-            ) { mesta, vybraneId, hodnoty ->
-                mesta.map { it.copy(teplotaC = hodnoty[it.souradnice]) } to vybraneId
-            }.collect { (mesta, vybraneId) ->
+                savedStateHandle.getStateFlow<Int?>(KLIC_VYBRANE_MESTO, null)
+            ) { mesta, vybraneId -> mesta to vybraneId }.collect { (mesta, vybraneId) ->
                 _uiState.update { it.copy(mesta = mesta, vybraneMestoId = vybraneId) }
             }
         }
-        viewModelScope.launch {
+        nactiPocasi()
+    }
+
+    fun obnovPocasi() = nactiPocasi(vynutitObnovu = true)
+
+    private fun nactiPocasi(vynutitObnovu: Boolean = false) {
+        if (nacitani?.isActive == true) return
+        nacitani = viewModelScope.launch {
             for (souradnice in MestaZdroj.mesta.value.mapNotNull { it.souradnice }) {
-                Repozitare.meteo.teplota(souradnice)?.let { teplota ->
-                    teploty.update { it + (souradnice to teplota) }
+                Repozitare.meteo.pocasi(souradnice, vynutitObnovu)?.let { pocasi ->
+                    _uiState.update { it.copy(pocasi = it.pocasi + (souradnice to pocasi)) }
                 }
             }
         }

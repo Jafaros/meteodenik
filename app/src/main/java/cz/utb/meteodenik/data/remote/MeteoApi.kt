@@ -1,9 +1,15 @@
 package cz.utb.meteodenik.data.remote
 
+import cz.utb.meteodenik.model.MeteoZaznam
+import cz.utb.meteodenik.model.Souradnice
+import cz.utb.meteodenik.model.StavPocasi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import retrofit2.http.GET
 import retrofit2.http.Query
+import java.time.LocalDateTime
+import java.time.format.DateTimeParseException
+import kotlinx.serialization.SerializationException
 
 internal interface MeteoApi {
     @GET("v1/forecast")
@@ -27,3 +33,12 @@ internal data class AktualniPocasiDto(
     @SerialName("weather_code") val kodPocasi: Int,
     @SerialName("wind_speed_10m") val vitrKmh: Double
 )
+
+internal fun AktualniPocasiDto.toDomain(souradnice: Souradnice): MeteoZaznam {
+    val casMereni = try {
+        LocalDateTime.parse(time)
+    } catch (e: DateTimeParseException) {
+        throw SerializationException("Neplatný čas měření Open-Meteo", e)
+    }
+    return MeteoZaznam(souradnice, teplotaC, StavPocasi.zWmo(kodPocasi), vlhkost, vitrKmh, casMereni)
+}
