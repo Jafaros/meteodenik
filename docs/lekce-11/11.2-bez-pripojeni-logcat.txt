@@ -1,0 +1,1 @@
+11-25 21:33:00.918  6329  6329 W MeteoSit: BEZ_PRIPOJENI (ConnectException): Failed to connect to api.open-meteo.com/157.90.83.168:443

@@ -30,6 +30,14 @@
     <string name="teplota_format">%1$.1f °C</string>
     <string name="mesto_pocasi">%1$.1f °C · %2$s</string>
     <string name="pocasi_obnovit">Obnovit</string>
+    <string name="pocasi_znovu">Zkusit znovu</string>
+    <string name="pocasi_chyba_pripojeni">Bez připojení k internetu. Zkontrolujte síť.</string>
+    <string name="pocasi_chyba_timeout">Server neodpověděl včas. Zkuste to znovu.</string>
+    <string name="pocasi_chyba_limit">Příliš mnoho dotazů. Chvíli počkejte.</string>
+    <string name="pocasi_chyba_pozadavek">Server odmítl požadavek na počasí.</string>
+    <string name="pocasi_chyba_server">Služba počasí má výpadek. Zkuste to později.</string>
+    <string name="pocasi_chyba_odpoved">Odpověď serveru se nepodařilo přečíst.</string>
+    <string name="pocasi_chyba_sit">Počasí se kvůli chybě spojení nepodařilo načíst.</string>
     <string name="pocasi_jasno">jasno</string>
     <string name="pocasi_polojasno">polojasno</string>
     <string name="pocasi_oblacno">oblačno</string>

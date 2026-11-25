@@ -61,6 +61,8 @@ import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.Souradnice
 import cz.utb.meteodenik.ui.textProUzivatele
+import cz.utb.meteodenik.ui.StavNacitaniPocasi
+import cz.utb.meteodenik.ui.StavPocasiRadek
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 
 internal val ukazkovaMesta = MestaZdroj.ukazkovaMesta
@@ -128,7 +130,7 @@ fun SeznamMestObsah(
             TopAppBar(
                 title = { Text(stringResource(R.string.mesta_titulek)) },
                 actions = {
-                    TextButton(onClick = onObnovit) {
+                    TextButton(onClick = onObnovit, enabled = stav.stavPocasi != StavNacitaniPocasi.Nacitam) {
                         Text(stringResource(R.string.pocasi_obnovit))
                     }
                     TextButton(onClick = onZobrazitVizitku) {
@@ -149,6 +151,7 @@ fun SeznamMestObsah(
             Spacer(Modifier.height(8.dp))
             PridatMestoRadek(novyNazev, onNovyNazevChange, onPridatMesto, jeChyba = stav.jeDuplikat)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            StavPocasiRadek(stav.stavPocasi, onObnovit)
             Text(
                 text = pluralStringResource(R.plurals.mesta_pocet, stav.mesta.size, stav.mesta.size),
                 style = MaterialTheme.typography.labelLarge,

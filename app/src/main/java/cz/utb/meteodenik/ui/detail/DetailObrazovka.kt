@@ -22,6 +22,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.ui.textProUzivatele
+import cz.utb.meteodenik.ui.StavPocasiRadek
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -33,17 +34,23 @@ fun DetailObrazovka(
     viewModel: DetailViewModel = viewModel()
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
-    DetailObsah(stav, onZpet, modifier)
+    DetailObsah(stav, onZpet, modifier, viewModel::nactiPocasi)
 }
 
 @Composable
-fun DetailObsah(stav: DetailUiState, onZpet: () -> Unit, modifier: Modifier = Modifier) {
+fun DetailObsah(
+    stav: DetailUiState,
+    onZpet: () -> Unit,
+    modifier: Modifier = Modifier,
+    onZnovu: () -> Unit = {}
+) {
     Scaffold(modifier = modifier.fillMaxSize()) { insety ->
         Column(Modifier.padding(insety).verticalScroll(rememberScrollState()).padding(16.dp)) {
             Text(
                 stav.mesto?.nazev ?: stringResource(R.string.mesto_nezname),
                 style = MaterialTheme.typography.headlineMedium
             )
+            StavPocasiRadek(stav.stavPocasi, onZnovu)
             stav.mesto?.let { mesto ->
                 Text(
                     text = (stav.pocasi?.teplotaC ?: mesto.teplotaC)?.let { stringResource(R.string.teplota_format, it) }

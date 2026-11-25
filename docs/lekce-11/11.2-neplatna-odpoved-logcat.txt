@@ -1,0 +1,1 @@
+11-25 21:33:46.189  6975  6975 W MeteoSit: NEPLATNA_ODPOVED (MissingFieldException): Field 'temp' is required for type with serial name 'cz.utb.meteodenik.data.remote.AktualniPocasiDto', but it was missing at path: $.current

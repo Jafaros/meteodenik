@@ -1,10 +1,12 @@
 package cz.utb.meteodenik
 
+import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import cz.utb.meteodenik.ui.detail.DetailObsah
 import cz.utb.meteodenik.ui.detail.DetailViewModel
@@ -18,10 +20,11 @@ import org.junit.Test
 class DetailObsahTest {
     @get:Rule
     val compose = createComposeRule()
+    private val application: Application get() = ApplicationProvider.getApplicationContext()
 
     @Test
     fun neexistujiciIdZobraziChybuAStaleUmozniZpet() {
-        val viewModel = DetailViewModel(SavedStateHandle(mapOf("mestoId" to -1)))
+        val viewModel = DetailViewModel(application, SavedStateHandle(mapOf("mestoId" to -1)))
         assertNull(viewModel.uiState.value.mesto)
         val stav = viewModel.uiState.value
         var zpet = false
@@ -36,7 +39,7 @@ class DetailObsahTest {
 
     @Test
     fun viewModelCteTypovyArgumentZeSavedStateHandle() {
-        val viewModel = DetailViewModel(SavedStateHandle(mapOf("mestoId" to 2)))
+        val viewModel = DetailViewModel(application, SavedStateHandle(mapOf("mestoId" to 2)))
         assertEquals("Brno", viewModel.uiState.value.mesto?.nazev)
     }
 }

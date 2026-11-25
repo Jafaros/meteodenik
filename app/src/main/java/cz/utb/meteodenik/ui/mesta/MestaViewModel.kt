@@ -1,11 +1,14 @@
 package cz.utb.meteodenik.ui.mesta
 
+import android.app.Application
 import android.util.Log
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cz.utb.meteodenik.MeteoDenikApplication
 import cz.utb.meteodenik.data.MestaZdroj
-import cz.utb.meteodenik.data.Repozitare
+import cz.utb.meteodenik.data.VysledekSite
+import cz.utb.meteodenik.ui.StavNacitaniPocasi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +19,11 @@ import kotlinx.coroutines.launch
 
 private const val KLIC_VYBRANE_MESTO = "vybraneMestoId"
 
-class MestaViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel() {
+class MestaViewModel(
+    application: Application,
+    private val savedStateHandle: SavedStateHandle
+) : AndroidViewModel(application) {
+    private val meteo = (application as MeteoDenikApplication).repozitare.meteo
     private var nacitani: Job? = null
     private val _uiState = MutableStateFlow(
         MestaUiState(MestaZdroj.mesta.value, savedStateHandle[KLIC_VYBRANE_MESTO])
@@ -40,11 +47,20 @@ class MestaViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel
     private fun nactiPocasi(vynutitObnovu: Boolean = false) {
         if (nacitani?.isActive == true) return
         nacitani = viewModelScope.launch {
+            _uiState.update { it.copy(stavPocasi = StavNacitaniPocasi.Nacitam) }
+            var chyba: StavNacitaniPocasi.Chyba? = null
             for (souradnice in MestaZdroj.mesta.value.mapNotNull { it.souradnice }) {
-                Repozitare.meteo.pocasi(souradnice, vynutitObnovu)?.let { pocasi ->
-                    _uiState.update { it.copy(pocasi = it.pocasi + (souradnice to pocasi)) }
+                when (val vysledek = meteo.pocasi(souradnice, vynutitObnovu)) {
+                    is VysledekSite.Uspech -> _uiState.update {
+                        it.copy(pocasi = it.pocasi + (souradnice to vysledek.data))
+                    }
+                    is VysledekSite.Selhani -> {
+                        chyba = StavNacitaniPocasi.Chyba(vysledek.duvod)
+                        break
+                    }
                 }
             }
+            _uiState.update { it.copy(stavPocasi = chyba ?: StavNacitaniPocasi.Hotovo) }
         }
     }
 
