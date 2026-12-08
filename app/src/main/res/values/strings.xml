@@ -54,4 +54,6 @@
     <string name="mesto_pocasi_s_jednotkou">%1$.1f %2$s · %3$s</string>
     <string name="mesto_souradnice">Souřadnice (volitelné)</string>
     <string name="mesto_souradnice_chyba">Zadejte šířku, délku s desetinnou tečkou.</string>
+    <string name="prace_naplanovat">Naplánovat aktualizaci</string>
+    <string name="prace_hned">Aktualizovat hned</string>
 </resources>

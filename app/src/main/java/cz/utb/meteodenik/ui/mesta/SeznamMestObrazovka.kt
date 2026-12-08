@@ -155,6 +155,7 @@ fun SeznamMestObsah(
             Modifier.fillMaxSize().padding(innerPadding)
                 .consumeWindowInsets(innerPadding).imePadding().padding(horizontal = 16.dp)
         ) {
+            PraceSekce()
             Spacer(Modifier.height(8.dp))
             val neplatneSouradnice = souradniceText.isNotBlank() && zpracujSouradnice(souradniceText) == null
             PridatMestoRadek(

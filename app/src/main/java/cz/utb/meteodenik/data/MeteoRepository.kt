@@ -1,6 +1,7 @@
 package cz.utb.meteodenik.data
 
 import android.net.ConnectivityManager
+import android.util.Log
 import androidx.room.withTransaction
 import cz.utb.meteodenik.data.local.MestoDao
 import cz.utb.meteodenik.data.local.MestoEntity
@@ -51,6 +52,7 @@ internal class MeteoRepositoryImpl @Inject constructor(
     override suspend fun smazMesto(id: Int) = dao.smazMesto(id)
 
     override suspend fun obnovPocasi(): DuvodSelhani? = zamekObnovy.withLock {
+        Log.d("Vlakna", "obnovPocasi(): ${Thread.currentThread().name}")
         val mesta = dao.nactiMesta().filter { it.souradnice() != null }
         if (mesta.isNotEmpty() && pripojeni.activeNetwork == null) {
             return@withLock DuvodSelhani.BEZ_PRIPOJENI

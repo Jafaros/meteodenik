@@ -1,5 +1,6 @@
 package cz.utb.meteodenik.ui.mesta
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.utb.meteodenik.data.MeteoRepository
@@ -38,8 +39,10 @@ class MestaViewModel @Inject constructor(
         if (nacitani?.isActive == true) return
         nacitani = viewModelScope.launch {
             obnova.value = StavNacitaniPocasi.Nacitam
+            Log.d("Vlakna", "obnov() před: ${Thread.currentThread().name}")
             obnova.value = repository.obnovPocasi()?.let(StavNacitaniPocasi::Chyba)
                 ?: StavNacitaniPocasi.Hotovo
+            Log.d("Vlakna", "obnov() po: ${Thread.currentThread().name}")
         }
     }
 
