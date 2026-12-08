@@ -46,4 +46,8 @@
     <string name="pocasi_vlhkost">Humidity: %1$d %%</string>
     <string name="pocasi_vitr">Wind: %1$.1f km/h</string>
     <string name="pocasi_cas">Measured at: %1$s</string>
+    <string name="teplota_s_jednotkou">%1$.1f %2$s</string>
+    <string name="mesto_pocasi_s_jednotkou">%1$.1f %2$s · %3$s</string>
+    <string name="mesto_souradnice">Coordinates (optional)</string>
+    <string name="mesto_souradnice_chyba">Enter latitude, longitude using decimal points.</string>
 </resources>

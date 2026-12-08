@@ -18,11 +18,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.ui.textProUzivatele
-import cz.utb.meteodenik.ui.StavPocasiRadek
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -31,18 +30,17 @@ import java.time.format.FormatStyle
 fun DetailObrazovka(
     onZpet: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: DetailViewModel = viewModel()
+    viewModel: DetailViewModel = hiltViewModel()
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
-    DetailObsah(stav, onZpet, modifier, viewModel::nactiPocasi)
+    DetailObsah(stav, onZpet, modifier)
 }
 
 @Composable
 fun DetailObsah(
     stav: DetailUiState,
     onZpet: () -> Unit,
-    modifier: Modifier = Modifier,
-    onZnovu: () -> Unit = {}
+    modifier: Modifier = Modifier
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { insety ->
         Column(Modifier.padding(insety).verticalScroll(rememberScrollState()).padding(16.dp)) {
@@ -50,10 +48,9 @@ fun DetailObsah(
                 stav.mesto?.nazev ?: stringResource(R.string.mesto_nezname),
                 style = MaterialTheme.typography.headlineMedium
             )
-            StavPocasiRadek(stav.stavPocasi, onZnovu)
             stav.mesto?.let { mesto ->
                 Text(
-                    text = (stav.pocasi?.teplotaC ?: mesto.teplotaC)?.let { stringResource(R.string.teplota_format, it) }
+                    text = (stav.pocasi?.teplotaC ?: mesto.teplotaC)?.let { stringResource(R.string.teplota_s_jednotkou, stav.jednotka.preved(it), stav.jednotka.symbol) }
                         ?: stringResource(R.string.mesto_teplota_neznama),
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.primary,

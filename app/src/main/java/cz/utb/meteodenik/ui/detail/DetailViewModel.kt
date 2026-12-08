@@ -1,55 +1,37 @@
 package cz.utb.meteodenik.ui.detail
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import cz.utb.meteodenik.MeteoDenikApplication
-import cz.utb.meteodenik.data.MestaZdroj
-import cz.utb.meteodenik.data.VysledekSite
+import cz.utb.meteodenik.data.MeteoRepository
+import cz.utb.meteodenik.data.nastaveni.JednotkaTeploty
+import cz.utb.meteodenik.data.nastaveni.Nastaveni
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.navigace.Detail
-import cz.utb.meteodenik.ui.StavNacitaniPocasi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
 
 data class DetailUiState(
     val mesto: Mesto? = null,
     val pocasi: MeteoZaznam? = null,
-    val stavPocasi: StavNacitaniPocasi = StavNacitaniPocasi.Hotovo
+    val jednotka: JednotkaTeploty = JednotkaTeploty.CELSIUS
 )
 
-class DetailViewModel(application: Application, savedStateHandle: SavedStateHandle) :
-    AndroidViewModel(application) {
-    private val meteo = (application as MeteoDenikApplication).repozitare.meteo
-    private val argumenty = savedStateHandle.toRoute<Detail>()
-    private val _uiState = MutableStateFlow(
-        DetailUiState(mesto = MestaZdroj.podleId(argumenty.mestoId))
-    )
-    val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
+@HiltViewModel
+class DetailViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    repository: MeteoRepository,
+    nastaveni: Nastaveni
+) : ViewModel() {
+    private val mestoId = savedStateHandle.toRoute<Detail>().mestoId
 
-    init {
-        nactiPocasi()
-    }
-
-    fun nactiPocasi() {
-        val souradnice = _uiState.value.mesto?.souradnice ?: return
-        if (_uiState.value.stavPocasi == StavNacitaniPocasi.Nacitam) return
-        _uiState.update { it.copy(stavPocasi = StavNacitaniPocasi.Nacitam) }
-        viewModelScope.launch {
-            when (val vysledek = meteo.pocasi(souradnice)) {
-                is VysledekSite.Uspech -> _uiState.update {
-                    it.copy(pocasi = vysledek.data, stavPocasi = StavNacitaniPocasi.Hotovo)
-                }
-                is VysledekSite.Selhani -> _uiState.update {
-                    it.copy(stavPocasi = StavNacitaniPocasi.Chyba(vysledek.duvod))
-                }
-            }
-        }
-    }
+    val uiState = combine(repository.sledujMesta(), nastaveni.jednotka) { seznam, jednotka ->
+        val radek = seznam.firstOrNull { it.mesto.id == mestoId }
+        DetailUiState(radek?.mesto, radek?.pocasi, jednotka)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailUiState())
 }

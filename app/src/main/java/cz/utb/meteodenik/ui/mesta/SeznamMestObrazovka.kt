@@ -1,11 +1,10 @@
 package cz.utb.meteodenik.ui.mesta
 
 import android.content.res.Configuration
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.ui.semantics.selected
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import cz.utb.meteodenik.data.MestaZdroj
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import cz.utb.meteodenik.data.nastaveni.JednotkaTeploty
+import cz.utb.meteodenik.model.MestoSPocasim
 import cz.utb.meteodenik.ui.VizitkaKarta
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -65,17 +64,16 @@ import cz.utb.meteodenik.ui.StavNacitaniPocasi
 import cz.utb.meteodenik.ui.StavPocasiRadek
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 
-internal val ukazkovaMesta = MestaZdroj.ukazkovaMesta
-
 @Composable
 fun SeznamMestObrazovka(
     onMestoKliknuto: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: MestaViewModel = viewModel()
+    viewModel: MestaViewModel = hiltViewModel()
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
     // Rozepsaný text patří jen poli; rememberSaveable jej obnoví i po smrti procesu.
     var novyNazev by rememberSaveable { mutableStateOf("") }
+    var souradniceText by rememberSaveable { mutableStateOf("") }
     var zobrazitVizitku by rememberSaveable { mutableStateOf(false) }
 
     SeznamMestObsah(
@@ -86,16 +84,19 @@ fun SeznamMestObrazovka(
             viewModel.zrusChybu()
         },
         onPridatMesto = {
-            if (viewModel.pridejMesto(novyNazev)) novyNazev = ""
+            viewModel.pridejMesto(novyNazev, zpracujSouradnice(souradniceText)) {
+                novyNazev = ""
+                souradniceText = ""
+            }
         },
         onSmazatMesto = viewModel::smazMesto,
-        onMestoKliknuto = { id ->
-            viewModel.vyberMesto(id)
-            onMestoKliknuto(id)
-        },
+        onMestoKliknuto = onMestoKliknuto,
         modifier = modifier,
         onZobrazitVizitku = { zobrazitVizitku = true },
-        onObnovit = viewModel::obnovPocasi
+        onObnovit = viewModel::obnovPocasi,
+        onPrepnoutJednotku = viewModel::prepniJednotku,
+        souradniceText = souradniceText,
+        onSouradniceChange = { souradniceText = it }
     )
     if (zobrazitVizitku) {
         Dialog(
@@ -122,7 +123,10 @@ fun SeznamMestObsah(
     modifier: Modifier = Modifier,
     onMestoKliknuto: (Int) -> Unit = {},
     onZobrazitVizitku: () -> Unit = {},
-    onObnovit: () -> Unit = {}
+    onObnovit: () -> Unit = {},
+    onPrepnoutJednotku: () -> Unit = {},
+    souradniceText: String = "",
+    onSouradniceChange: ((String) -> Unit)? = null
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -132,6 +136,9 @@ fun SeznamMestObsah(
                 actions = {
                     TextButton(onClick = onObnovit, enabled = stav.stavPocasi != StavNacitaniPocasi.Nacitam) {
                         Text(stringResource(R.string.pocasi_obnovit))
+                    }
+                    TextButton(onClick = onPrepnoutJednotku) {
+                        Text(stav.jednotka.symbol)
                     }
                     TextButton(onClick = onZobrazitVizitku) {
                         Text(stringResource(R.string.vizitka_otevrit))
@@ -149,7 +156,24 @@ fun SeznamMestObsah(
                 .consumeWindowInsets(innerPadding).imePadding().padding(horizontal = 16.dp)
         ) {
             Spacer(Modifier.height(8.dp))
-            PridatMestoRadek(novyNazev, onNovyNazevChange, onPridatMesto, jeChyba = stav.jeDuplikat)
+            val neplatneSouradnice = souradniceText.isNotBlank() && zpracujSouradnice(souradniceText) == null
+            PridatMestoRadek(
+                novyNazev, onNovyNazevChange, onPridatMesto,
+                jeChyba = stav.jeDuplikat, povoleno = !neplatneSouradnice
+            )
+            onSouradniceChange?.let { zmenit ->
+                OutlinedTextField(
+                    value = souradniceText,
+                    onValueChange = zmenit,
+                    label = { Text(stringResource(R.string.mesto_souradnice)) },
+                    supportingText = {
+                        if (neplatneSouradnice) Text(stringResource(R.string.mesto_souradnice_chyba))
+                    },
+                    isError = neplatneSouradnice,
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             StavPocasiRadek(stav.stavPocasi, onObnovit)
             Text(
@@ -158,8 +182,7 @@ fun SeznamMestObsah(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             MestaSeznam(stav.mesta, onSmazatMesto, modifier = Modifier.weight(1f),
-                vybraneMestoId = stav.vybraneMestoId, onMestoKliknuto = onMestoKliknuto,
-                pocasi = stav.pocasi)
+                onMestoKliknuto = onMestoKliknuto, jednotka = stav.jednotka)
         }
     }
 }
@@ -170,7 +193,8 @@ fun PridatMestoRadek(
     onNazevChange: (String) -> Unit,
     onPridat: () -> Unit,
     modifier: Modifier = Modifier,
-    jeChyba: Boolean = false
+    jeChyba: Boolean = false,
+    povoleno: Boolean = true
 ) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
@@ -185,7 +209,7 @@ fun PridatMestoRadek(
             modifier = Modifier.weight(1f)
         )
         Spacer(Modifier.width(12.dp))
-        Button(onClick = onPridat, enabled = nazev.isNotBlank()) {
+        Button(onClick = onPridat, enabled = povoleno && nazev.isNotBlank()) {
             Text(stringResource(R.string.mesto_pridat))
         }
     }
@@ -193,12 +217,11 @@ fun PridatMestoRadek(
 
 @Composable
 fun MestaSeznam(
-    mesta: List<Mesto>,
+    mesta: List<MestoSPocasim>,
     onSmazatMesto: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    vybraneMestoId: Int? = null,
     onMestoKliknuto: (Int) -> Unit = {},
-    pocasi: Map<Souradnice, MeteoZaznam> = emptyMap()
+    jednotka: JednotkaTeploty = JednotkaTeploty.CELSIUS
 ) {
     if (mesta.isEmpty()) {
         Text(
@@ -213,11 +236,9 @@ fun MestaSeznam(
             contentPadding = PaddingValues(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(mesta, key = { it.id }) { mesto ->
+            items(mesta, key = { it.mesto.id }) { (mesto, pocasi) ->
                 MestoKarta(mesto, onSmazat = { onSmazatMesto(mesto.id) },
-                    vybrane = mesto.id == vybraneMestoId,
-                    onKlik = { onMestoKliknuto(mesto.id) },
-                    pocasi = pocasi[mesto.souradnice])
+                    onKlik = { onMestoKliknuto(mesto.id) }, pocasi = pocasi, jednotka = jednotka)
             }
         }
     }
@@ -228,16 +249,15 @@ fun MestoKarta(
     mesto: Mesto,
     onSmazat: () -> Unit,
     modifier: Modifier = Modifier,
-    vybrane: Boolean = false,
     onKlik: () -> Unit = {},
-    pocasi: MeteoZaznam? = null
+    pocasi: MeteoZaznam? = null,
+    jednotka: JednotkaTeploty = JednotkaTeploty.CELSIUS
 ) {
     val avatarPopis = stringResource(R.string.mesto_avatar_popis, mesto.nazev)
     val smazatPopis = stringResource(R.string.mesto_smazat_popis, mesto.nazev)
     Card(
         onClick = onKlik,
-        modifier = modifier.fillMaxWidth().semantics { selected = vybrane },
-        border = if (vybrane) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -263,11 +283,12 @@ fun MestoKarta(
                 Text(
                     text = when {
                         pocasi != null -> stringResource(
-                            R.string.mesto_pocasi,
-                            pocasi.teplotaC,
+                            R.string.mesto_pocasi_s_jednotkou,
+                            jednotka.preved(pocasi.teplotaC),
+                            jednotka.symbol,
                             stringResource(pocasi.stav.textProUzivatele())
                         )
-                        mesto.teplotaC != null -> stringResource(R.string.mesto_teplota, mesto.teplotaC)
+                        mesto.teplotaC != null -> stringResource(R.string.teplota_s_jednotkou, jednotka.preved(mesto.teplotaC), jednotka.symbol)
                         else -> stringResource(R.string.mesto_teplota_neznama)
                     },
                     style = MaterialTheme.typography.bodyMedium,
@@ -289,14 +310,14 @@ fun MestoKarta(
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, locale = "cs")
 @Composable
 private fun MestoKartaPreview() {
-    MeteoDenikTheme { MestoKarta(ukazkovaMesta.first(), {}, Modifier.padding(16.dp)) }
+    MeteoDenikTheme { MestoKarta(Mesto(1, "Brno", 21.0), {}, Modifier.padding(16.dp)) }
 }
 
 @Preview(showBackground = true, locale = "cs")
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, locale = "en")
 @Composable
 private fun MestaObsahPreview() {
-    MeteoDenikTheme { SeznamMestObsah(MestaUiState(mesta = ukazkovaMesta), "Otrokovice", {}, {}, {}) }
+    MeteoDenikTheme { SeznamMestObsah(MestaUiState(mesta = listOf(MestoSPocasim(Mesto(1, "Brno", 21.0), null))), "Otrokovice", {}, {}, {}) }
 }
 
 @Preview(showBackground = true, locale = "cs")
@@ -315,6 +336,15 @@ private fun PridatMestoRadekPreview() {
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, locale = "en")
 @Composable
 private fun MestaObsahChybaPreview() {
-    MeteoDenikTheme { SeznamMestObsah(MestaUiState(mesta = ukazkovaMesta, jeDuplikat = true), " brno ", {}, {}, {}) }
+    MeteoDenikTheme { SeznamMestObsah(MestaUiState(mesta = listOf(MestoSPocasim(Mesto(1, "Brno", 21.0), null)), jeDuplikat = true), " brno ", {}, {}, {}) }
 }
 
+
+private fun zpracujSouradnice(text: String): Souradnice? {
+    val casti = text.split(',')
+    if (casti.size != 2) return null
+    val sirka = casti[0].trim().toDoubleOrNull() ?: return null
+    val delka = casti[1].trim().toDoubleOrNull() ?: return null
+    if (sirka !in -90.0..90.0 || delka !in -180.0..180.0) return null
+    return Souradnice(sirka, delka)
+}
