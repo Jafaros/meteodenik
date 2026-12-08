@@ -56,4 +56,7 @@
     <string name="mesto_souradnice_chyba">Zadejte šířku, délku s desetinnou tečkou.</string>
     <string name="prace_naplanovat">Naplánovat aktualizaci</string>
     <string name="prace_hned">Aktualizovat hned</string>
+    <string name="historie_nacist">Načti historii</string>
+    <string name="historie_chyba">Chyba: Historie není k dispozici</string>
+    <string name="historie_hodnota">%1$.1f °C  </string>
 </resources>

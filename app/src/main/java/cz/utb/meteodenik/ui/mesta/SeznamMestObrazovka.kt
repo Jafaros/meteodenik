@@ -93,6 +93,7 @@ fun SeznamMestObrazovka(
         onMestoKliknuto = onMestoKliknuto,
         modifier = modifier,
         onZobrazitVizitku = { zobrazitVizitku = true },
+        historie = { HistorieSekce() },
         onObnovit = viewModel::obnovPocasi,
         onPrepnoutJednotku = viewModel::prepniJednotku,
         souradniceText = souradniceText,
@@ -123,6 +124,7 @@ fun SeznamMestObsah(
     modifier: Modifier = Modifier,
     onMestoKliknuto: (Int) -> Unit = {},
     onZobrazitVizitku: () -> Unit = {},
+    historie: @Composable () -> Unit = {},
     onObnovit: () -> Unit = {},
     onPrepnoutJednotku: () -> Unit = {},
     souradniceText: String = "",
@@ -156,6 +158,7 @@ fun SeznamMestObsah(
                 .consumeWindowInsets(innerPadding).imePadding().padding(horizontal = 16.dp)
         ) {
             PraceSekce()
+            historie()
             Spacer(Modifier.height(8.dp))
             val neplatneSouradnice = souradniceText.isNotBlank() && zpracujSouradnice(souradniceText) == null
             PridatMestoRadek(

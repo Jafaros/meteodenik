@@ -52,4 +52,7 @@
     <string name="mesto_souradnice_chyba">Enter latitude, longitude using decimal points.</string>
     <string name="prace_naplanovat">Schedule updates</string>
     <string name="prace_hned">Update now</string>
+    <string name="historie_nacist">Load history</string>
+    <string name="historie_chyba">Error: History is unavailable</string>
+    <string name="historie_hodnota">%1$.1f °C  </string>
 </resources>
