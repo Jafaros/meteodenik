@@ -59,4 +59,7 @@
     <string name="historie_nacist">Načti historii</string>
     <string name="historie_chyba">Chyba: Historie není k dispozici</string>
     <string name="historie_hodnota">%1$.1f °C  </string>
+    <string name="historie_naplanovat">Naplánovat historii</string>
+    <string name="historie_stav_ulohy">Stav úlohy: %1$s</string>
+    <string name="historie_pocet_dnu">Staženo dnů: %1$d</string>
 </resources>

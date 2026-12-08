@@ -1,0 +1,6 @@
+12-08 20:27:47.684  4530  4563 I HistorieWorker: RUNNING město=Brno pokus=1
+12-08 20:27:49.685  4530  4563 I HistorieWorker: SUCCESS počet dnů=7
+12-08 20:27:59.485  4530  5173 I WM-DiagnosticsWrkr: 92f86891-ce28-45e0-9f43-7df7933d6e6d	 cz.utb.meteodenik.prace.HistorieWorker	 0	 ENQUEUED	 historie-aktualizace	 cz.utb.meteodenik.prace.HistorieWorker,meteo
+  JOB androidx.work.systemjobscheduler:u0a235/0: 73cd77d #HistorieWorker#@androidx.work.systemjobscheduler@cz.utb.meteodenik/androidx.work.impl.background.systemjob.SystemJobService
+    Required constraints: BATTERY_NOT_LOW TIMING_DELAY CONNECTIVITY FLEXIBILITY [0x90200002]
+    Satisfied constraints: BATTERY_NOT_LOW CONNECTIVITY FLEXIBILITY DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED WITHIN_QUOTA [0x13600002]

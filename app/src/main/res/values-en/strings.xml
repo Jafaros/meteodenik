@@ -55,4 +55,7 @@
     <string name="historie_nacist">Load history</string>
     <string name="historie_chyba">Error: History is unavailable</string>
     <string name="historie_hodnota">%1$.1f °C  </string>
+    <string name="historie_naplanovat">Schedule history</string>
+    <string name="historie_stav_ulohy">Work state: %1$s</string>
+    <string name="historie_pocet_dnu">Downloaded days: %1$d</string>
 </resources>

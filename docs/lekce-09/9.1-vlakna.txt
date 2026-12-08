@@ -1,0 +1,4 @@
+--------- beginning of main
+12-08 20:27:43.819  4530  4530 D HistorieVlakna: ViewModel: main
+12-08 20:27:43.820  4530  4563 D HistorieVlakna: začátek (sledované město): DefaultDispatcher-worker-3
+12-08 20:27:45.822  4530  4563 D HistorieVlakna: konec: DefaultDispatcher-worker-3

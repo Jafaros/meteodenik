@@ -93,7 +93,7 @@ fun SeznamMestObrazovka(
         onMestoKliknuto = onMestoKliknuto,
         modifier = modifier,
         onZobrazitVizitku = { zobrazitVizitku = true },
-        historie = { HistorieSekce() },
+        historie = { HistorieSekce(stav.mesta.firstOrNull()?.mesto?.nazev) },
         onObnovit = viewModel::obnovPocasi,
         onPrepnoutJednotku = viewModel::prepniJednotku,
         souradniceText = souradniceText,
